@@ -1,0 +1,1034 @@
+/* ============================================================
+   STUDYFLOW — ACADEMIC PLANNER
+   style.css — All visual styling
+   ============================================================ */
+
+
+/* ============================================================
+   SECTION 1: CSS CUSTOM PROPERTIES (Design Tokens)
+   EDITABLE: Change any value here to restyle the whole app
+   ============================================================ */
+:root {
+  /* ── Color Palette ───────────────────────────────────── */
+  --bg:        #0e1117;         /* Page / main background */
+  --bg2:       #161b27;         /* Card / sidebar background */
+  --bg3:       #1e2535;         /* Elevated surface (inputs, rows) */
+  --border:    #2a3147;         /* Subtle borders */
+
+  /* EDITABLE: Brand accent colors */
+  --accent:    #6c9fff;         /* Primary blue accent */
+  --accent2:   #a78bfa;         /* Violet accent */
+  --accent3:   #34d399;         /* Green / success */
+  --warn:      #fbbf24;         /* Amber / warning */
+  --danger:    #f87171;         /* Red / danger / overdue */
+
+  /* ── Text Colors ─────────────────────────────────────── */
+  --text:      #e8edf5;         /* Primary text */
+  --muted:     #6b7a99;         /* Secondary / muted text */
+
+  /* ── Spacing & Shape ─────────────────────────────────── */
+  --radius:    14px;            /* Card border radius */
+  --radius-sm: 8px;             /* Small element border radius */
+  --shadow:    0 8px 32px rgba(0, 0, 0, 0.45);
+
+  /* ── Typography ──────────────────────────────────────── */
+  /* EDITABLE: Match these to the Google Fonts you load in index.html */
+  --font-head: 'Playfair Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+
+  /* ── Animation ───────────────────────────────────────── */
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* ============================================================
+   SECTION 2: RESET & BASE
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle noise texture overlay — gives depth to the dark bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar          { width: 6px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: var(--border); border-radius: 99px; }
+
+
+/* ============================================================
+   SECTION 3: LAYOUT — Shell, Sidebar, Main
+   ============================================================ */
+.shell {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.sidebar {
+  width: 240px;                 /* EDITABLE: sidebar width */
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform var(--transition);
+}
+
+.logo {
+  padding: 0 24px 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-name {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-tag {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* Navigation */
+.nav {
+  flex: 1;
+  padding: 20px 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 24px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+  transition: all var(--transition);
+  user-select: none;
+}
+
+.nav-item:hover {
+  color: var(--text);
+  background: rgba(108, 159, 255, 0.06);
+}
+
+.nav-item.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: rgba(108, 159, 255, 0.1);
+}
+
+.nav-item .icon {
+  font-size: 1.1rem;
+  width: 22px;
+  text-align: center;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  padding: 20px 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+.footer-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.footer-value {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.footer-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── Main Area ───────────────────────────────────────────── */
+.main {
+  margin-left: 240px;           /* must match sidebar width */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+
+/* ============================================================
+   SECTION 4: TOP BAR
+   ============================================================ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 36px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(14, 17, 23, 0.8);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.date-display {
+  font-size: 0.82rem;
+}
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 1.4rem;
+}
+
+
+/* ============================================================
+   SECTION 5: BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition);
+}
+
+/* EDITABLE: Primary button color — change var(--accent) to any color */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #85aeff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 18px rgba(108, 159, 255, 0.4);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.btn-danger {
+  background: rgba(248, 113, 113, 0.15);
+  color: var(--danger);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.btn-danger:hover {
+  background: rgba(248, 113, 113, 0.25);
+}
+
+.btn-sm {
+  padding: 5px 12px;
+  font-size: 0.8rem;
+}
+
+
+/* ============================================================
+   SECTION 6: PAGE SECTIONS
+   ============================================================ */
+.page {
+  display: none;
+  padding: 36px;
+}
+
+.page.active {
+  display: block;
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   SECTION 7: CARDS
+   ============================================================ */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+
+
+/* ============================================================
+   SECTION 8: DASHBOARD
+   ============================================================ */
+
+/* Welcome Banner */
+.welcome-banner {
+  background: linear-gradient(135deg, rgba(108,159,255,0.12), rgba(167,139,250,0.12));
+  border: 1px solid rgba(108, 159, 255, 0.2);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(167,139,250,0.2), transparent 70%);
+}
+
+.welcome-title {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.welcome-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Stat Cards Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* EDITABLE: Top accent stripe colors per card type */
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.stat-card.blue::before   { background: var(--accent); }
+.stat-card.violet::before { background: var(--accent2); }
+.stat-card.green::before  { background: var(--accent3); }
+.stat-card.amber::before  { background: var(--warn); }
+
+.stat-icon  { font-size: 1.8rem; margin-bottom: 10px; }
+
+.stat-num   {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Dashboard two-column layout */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+
+/* ============================================================
+   SECTION 9: TASKS
+   ============================================================ */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.task-item:hover {
+  border-color: var(--accent);
+  background: rgba(108, 159, 255, 0.05);
+}
+
+.task-item.done {
+  opacity: 0.5;
+}
+
+.task-item.done .task-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+/* Circular checkbox */
+.task-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.task-check.checked {
+  background: var(--accent3);
+  border-color: var(--accent3);
+}
+
+.task-check.checked::after {
+  content: '✓';
+  font-size: 0.75rem;
+  color: #fff;
+}
+
+.task-body  { flex: 1; }
+.task-title { font-size: 0.9rem; font-weight: 500; }
+.task-meta  { font-size: 0.75rem; color: var(--muted); margin-top: 3px; }
+
+/* Priority dot indicator */
+.priority-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.priority-dot.high   { background: var(--danger); }
+.priority-dot.medium { background: var(--warn); }
+.priority-dot.low    { background: var(--accent3); }
+
+/* Overdue label */
+.overdue {
+  color: var(--danger);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   SECTION 10: TAGS / BADGES
+   ============================================================ */
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* EDITABLE: Tag color variations */
+.tag-blue   { background: rgba(108,159,255,0.15); color: var(--accent); }
+.tag-violet { background: rgba(167,139,250,0.15); color: var(--accent2); }
+.tag-green  { background: rgba(52,211,153,0.15);  color: var(--accent3); }
+.tag-amber  { background: rgba(251,191,36,0.15);  color: var(--warn); }
+.tag-red    { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+
+/* ============================================================
+   SECTION 11: SUBJECTS
+   ============================================================ */
+.subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.subject-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  transition: transform var(--transition), box-shadow var(--transition);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.subject-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.subject-name {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.subject-instructor {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.subject-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Progress bar (reused in sidebar and subject cards) */
+.progress-bar {
+  height: 5px;
+  background: var(--bg3);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.8s ease;
+}
+
+
+/* ============================================================
+   SECTION 12: SCHEDULE / TIMETABLE
+   ============================================================ */
+
+/* EDITABLE: Timetable grid columns = 1 time col + 5 day cols */
+.schedule-grid {
+  display: grid;
+  grid-template-columns: 70px repeat(5, 1fr);
+  gap: 2px;
+}
+
+.sch-header {
+  text-align: center;
+  padding: 10px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.sch-time {
+  text-align: right;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.sch-cell {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 50px;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.sch-cell:hover {
+  border-color: var(--accent);
+}
+
+.sch-event {
+  background: rgba(108, 159, 255, 0.12);
+  border: 1px solid rgba(108, 159, 255, 0.3);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+
+/* ============================================================
+   SECTION 13: POMODORO TIMER
+   ============================================================ */
+.timer-page-wrap {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.timer-modes {
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.timer-wrap {
+  text-align: center;
+  padding: 30px 0;
+}
+
+.timer-ring {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 30px;
+}
+
+/* Ring SVG rotated so arc starts at the top */
+.timer-ring svg {
+  transform: rotate(-90deg);
+}
+
+.timer-ring circle {
+  transition: stroke-dashoffset 0.5s linear;
+}
+
+/* Centered time display inside ring */
+.timer-display {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-time {
+  font-family: var(--font-head);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.timer-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.timer-sessions {
+  margin-top: 24px;
+}
+
+.session-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.session-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  transition: all var(--transition);
+}
+
+.session-dot.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Active state for timer mode buttons */
+.timer-mode-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(108, 159, 255, 0.1);
+}
+
+
+/* ============================================================
+   SECTION 14: GRADES
+   ============================================================ */
+.grades-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.grades-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  border-bottom: 1px solid var(--border);
+}
+
+.grades-table td {
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  border-bottom: 1px solid rgba(42, 49, 71, 0.5);
+}
+
+.grades-table tr:hover td {
+  background: rgba(108, 159, 255, 0.03);
+}
+
+.grade-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+
+/* ============================================================
+   SECTION 15: NOTES
+   ============================================================ */
+.notes-layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  min-height: 500px;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note-item {
+  padding: 12px 14px;
+  background: var(--bg3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.note-item:hover,
+.note-item.active {
+  border-color: var(--accent);
+  background: rgba(108, 159, 255, 0.08);
+}
+
+.note-item-title {
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note-item-date {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Note editor area */
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-title-input {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.note-textarea {
+  flex: 1;
+  min-height: 380px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  resize: none;
+}
+
+.note-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+
+/* ============================================================
+   SECTION 16: FORMS
+   ============================================================ */
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.form-control {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  padding: 10px 13px;
+  transition: border-color var(--transition);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+select.form-control option {
+  background: var(--bg2);
+}
+
+/* Inline (auto-width) select variant */
+.select-inline {
+  width: auto;
+  font-size: 0.82rem;
+}
+
+
+/* ============================================================
+   SECTION 17: MODALS
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-overlay.open {
+  display: flex;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 30px;
+  width: 480px;
+  max-width: 95vw;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.modal-title {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 22px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+
+/* ============================================================
+   SECTION 18: TOAST NOTIFICATIONS
+   ============================================================ */
+.toast-wrap {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toast {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.3s ease;
+  min-width: 230px;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* ============================================================
+   SECTION 19: UTILITY CLASSES
+   ============================================================ */
+.flex           { display: flex; }
+.items-center   { align-items: center; }
+.justify-between{ justify-content: space-between; }
+.gap-10         { gap: 10px; }
+.mb-4           { margin-bottom: 16px; }
+.mb-6           { margin-bottom: 24px; }
+.text-muted     { color: var(--muted); font-size: 0.85rem; }
+.center-text    { text-align: center; }
+.pad-20         { padding: 20px; }
+
+
+/* ============================================================
+   SECTION 20: RESPONSIVE / MOBILE
+   ============================================================ */
+@media (max-width: 900px) {
+  .dash-grid    { grid-template-columns: 1fr; }
+  .notes-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  /* Show hamburger, hide sidebar by default */
+  .hamburger { display: block; }
+  .sidebar   { transform: translateX(-100%); }
+  .sidebar.open { transform: none; }
+  .main      { margin-left: 0; }
+  .page      { padding: 20px; }
+  .topbar    { padding: 16px 20px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .modal      { padding: 20px; }
+}

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- =====================================================
+       EDITABLE: Page title shown in browser tab
+  ====================================================== -->
+  <title>StudyFlow.com</title>
+
+  <!-- =====================================================
+       EDITABLE: Google Fonts — swap font names here
+       Current pair: Playfair Display (headings) + DM Sans (body)
+       Find more at: https://fonts.google.com
+  ====================================================== -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ════════════════════════════════════════════════════
+       SIDEBAR — Left navigation panel
+  ═════════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="logo">
+      <!-- EDITABLE: App name shown in the sidebar -->
+      <div class="logo-name">StudyFlow</div>
+      <!-- EDITABLE: App tagline shown below the name -->
+      <div class="logo-tag">Academic Planner</div>
+    </div>
+
+    <nav class="nav">
+      
+      <div class="nav-item active" data-page="dashboard"><span class="icon">🏠</span> My Dashboard</div>
+      <div class="nav-item" data-page="tasks">           <span class="icon">✅</span> Tasks</div>
+      <div class="nav-item" data-page="subjects">        <span class="icon">📚</span> Subjects</div>
+      <div class="nav-item" data-page="schedule">        <span class="icon">📅</span> Timetable</div>
+      <div class="nav-item" data-page="timer">           <span class="icon">⏱️</span> Pomodoro Timer</div>
+      <div class="nav-item" data-page="grades">          <span class="icon">📊</span> Grades</div>
+      <div class="nav-item" data-page="notes">           <span class="icon">📝</span> Notes</div>
+    </nav>
+
+    <div class="sidebar-footer">
+      
+      <div class="footer-label">2nd Semester</div>
+      <div class="footer-value">Fall 2026</div>
+      <!-- EDITABLE: Current week label -->
+      <div class="footer-sub">Week 13 of 16</div>
+      <div class="progress-bar" style="margin-top:8px;">
+        <!-- EDITABLE: Change the width % to reflect semester progress (0–100) -->
+        <div class="progress-fill" style="background:var(--accent2); width:64%;"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════════════════════════════════════════════════════
+       MAIN CONTENT AREA
+  ═════════════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="flex items-center gap-10">
+        <button class="hamburger" id="hamburger">☰</button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <span class="text-muted date-display" id="todayDate"></span>
+        <button class="btn btn-ghost btn-sm" id="addBtn">＋ Add</button>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: DASHBOARD
+    ══════════════════════════════════════════════════ -->
+    <section class="page active" id="page-dashboard">
+
+      <!-- EDITABLE: Welcome message — change name and subtitle text -->
+      <div class="welcome-banner">
+        <div class="welcome-title">Hello there,</div>
+        <div class="welcome-sub">
+          You have <span id="pendingCount">0</span> tasks due today. Finish them so you can relax.
+        </div>
+      </div>
+
+      <!-- Stat Cards Row -->
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon">📋</div>
+          <div class="stat-num" id="statTotal">0</div>
+          <!-- EDITABLE: Stat card labels -->
+          <div class="stat-label">Total Tasks</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">✅</div>
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card violet">
+          <div class="stat-icon">📚</div>
+          <div class="stat-num" id="statSubjects">0</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Two-Column Grid -->
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title">📌 Upcoming Tasks</div>
+          <div class="task-list" id="dashTaskList">
+            <div class="text-muted center-text pad-20">No tasks yet. Add one!</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Today's Classes</div>
+          <div id="dashSchedule">
+            <div class="text-muted center-text pad-20">No classes scheduled today.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: TASKS
+    ══════════════════════════════════════════════════ -->
+    <section class="page" id="page-tasks">
+      <div class="section-head">
+        <div class="section-title">All Tasks</div>
+        <div class="flex gap-10">
+          <!-- EDITABLE: Task filter options -->
+          <select class="form-control select-inline" id="taskFilter">
+            <option value="all">All</option>
+            <option value="pending">Pending</option>
+            <option value="done">Completed</option>
+            <option value="high">High Priority</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openModal('task')">＋ New Task</button>
+        </div>
+      </div>
+      <div class="task-list" id="taskListFull"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: SUBJECTS
+    ══════════════════════════════════════════════════ -->
+    <section class="page" id="page-subjects">
+      <div class="section-head">
+        <div class="section-title">My Subjects</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('subject')">＋ Add Subject</button>
+      </div>
+      <div class="subjects-grid" id="subjectsGrid"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: SCHEDULE (TIMETABLE)
+    ══════════════════════════════════════════════════ -->
+    <section class="page" id="page-schedule">
+      <div class="section-head">
+        <div class="section-title">Weekly Timetable</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('schedule')">＋ Add Class</button>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <div class="schedule-grid" id="scheduleGrid"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: POMODORO TIMER
+    ══════════════════════════════════════════════════ -->
+    <section class="page" id="page-timer">
+      <div class="timer-page-wrap">
+
+        <!-- EDITABLE: Timer mode buttons — change label text and data-minutes values -->
+        <div class="flex gap-10 timer-modes">
+          <button class="btn btn-ghost btn-sm timer-mode-btn active" data-minutes="25" data-label="Focus">🎯 Focus 25m</button>
+          <button class="btn btn-ghost btn-sm timer-mode-btn"        data-minutes="5"  data-label="Short Break">☕ Short 5m</button>
+          <button class="btn btn-ghost btn-sm timer-mode-btn"        data-minutes="15" data-label="Long Break">🌿 Long 15m</button>
+        </div>
+
+        <div class="card">
+          <div class="timer-wrap">
+            <!-- SVG Ring -->
+            <div class="timer-ring">
+              <svg width="220" height="220" viewBox="0 0 220 220">
+                <circle cx="110" cy="110" r="96" fill="none" stroke="var(--bg3)" stroke-width="10"/>
+                <circle id="timerArc" cx="110" cy="110" r="96" fill="none"
+                  stroke="var(--accent)" stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="603"
+                  stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-display">
+                <div class="timer-time" id="timerDisplay">25:00</div>
+                <div class="timer-label" id="timerMode">Focus</div>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn btn-ghost" id="timerReset">↺ Reset</button>
+              <button class="btn btn-primary" id="timerStart">▶ Start</button>
+            </div>
+          </div>
+
+          <div class="timer-sessions">
+            <div class="text-muted center-text" style="font-size:.8rem;">Session Progress</div>
+            <div class="session-dots" id="sessionDots"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="card-title">📖 Currently Studying:</div>
+          <!-- Subject select is populated dynamically by JS -->
+          <select class="form-control" id="timerSubject">
+            <option value="">— Select a subject —</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: GRADES
+    ══════════════════════════════════════════════════ -->
+    <section class="page" id="page-grades">
+      <div class="section-head">
+        <div class="section-title">Grade Tracker</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('grade')">＋ Add Grade</button>
+      </div>
+
+      <div class="stats-grid mb-6">
+        <div class="stat-card blue">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-num" id="gpaDisplay">—</div>
+          <div class="stat-label">Current GPA</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-num" id="bestGrade">—</div>
+          <div class="stat-label">Best Grade</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon">📈</div>
+          <div class="stat-num" id="avgGrade">—</div>
+          <div class="stat-label">Average Score</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <table class="grades-table">
+          <thead>
+            <tr>
+              <!-- EDITABLE: Grade table column headers -->
+              <th>Subject</th>
+              <th>Assessment</th>
+              <th>Score</th>
+              <th>Grade</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="gradesBody">
+            <tr>
+              <td colspan="6" class="text-muted center-text" style="padding:30px;">No grades recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: NOTES
+    ══════════════════════════════════════════════════ -->
+    <section class="page" id="page-notes">
+      <div class="section-head">
+        <div class="section-title">My Notes</div>
+        <button class="btn btn-primary btn-sm" onclick="newNote()">＋ New Note</button>
+      </div>
+
+      <div class="notes-layout">
+        <!-- Notes list (left column) -->
+        <div>
+          <div class="notes-list" id="notesList"></div>
+        </div>
+
+        <!-- Note editor (right column) -->
+        <div>
+          <div class="note-editor" id="noteEditor" style="display:none;">
+            <input type="text" id="noteTitle" placeholder="Note title…" class="form-control note-title-input"/>
+            <div class="flex gap-10">
+              <select class="form-control select-inline" id="noteSubject">
+                <option value="">No subject</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="saveNote()">💾 Save</button>
+              <button class="btn btn-danger btn-sm"  onclick="deleteNote()">🗑 Delete</button>
+            </div>
+            <textarea id="noteBody" class="note-textarea" placeholder="Start writing your notes here…"></textarea>
+          </div>
+
+          <div id="noteEmptyState" class="note-empty-state">
+            <div class="center-text text-muted">
+              <div style="font-size:2.5rem;margin-bottom:12px;">📝</div>
+              <div>Select a note or create a new one</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end .main -->
+</div><!-- end .shell -->
+
+
+<!-- ════════════════════════════════════════════════════
+     MODALS — Popup forms for adding data
+════════════════════════════════════════════════════ -->
+
+<!-- ── Task Modal ─────────────────────────────────── -->
+<div class="modal-overlay" id="modal-task">
+  <div class="modal">
+    <div class="modal-title">📋 New Task</div>
+
+    <div class="form-group">
+      <label class="form-label">Task Title</label>
+      <!-- EDITABLE: Placeholder hint text -->
+      <input class="form-control" id="taskTitle" placeholder="e.g. Write essay draft…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Subject</label>
+      <select class="form-control" id="taskSubject">
+        <option value="">— None —</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Priority</label>
+      <!-- EDITABLE: Priority level options -->
+      <select class="form-control" id="taskPriority">
+        <option value="high">🔴 High</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Due Date</label>
+      <input class="form-control" type="date" id="taskDue"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <input class="form-control" id="taskNotes" placeholder="Any extra details…"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('task')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Subject Modal ──────────────────────────────── -->
+<div class="modal-overlay" id="modal-subject">
+  <div class="modal">
+    <div class="modal-title">📚 Add Subject</div>
+
+    <div class="form-group">
+      <label class="form-label">Subject Name</label>
+      <input class="form-control" id="subjectName" placeholder="e.g. Mathematics 101…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Instructor</label>
+      <input class="form-control" id="subjectInstructor" placeholder="Prof. Smith…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color Theme</label>
+      <!-- EDITABLE: Color choices for subject cards -->
+      <select class="form-control" id="subjectColor">
+        <option value="blue">Blue</option>
+        <option value="violet">Violet</option>
+        <option value="green">Green</option>
+        <option value="amber">Amber</option>
+        <option value="red">Red</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Progress (%)</label>
+      <input class="form-control" type="number" id="subjectProgress" min="0" max="100" value="0"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('subject')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSubject()">Add Subject</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Schedule Modal ─────────────────────────────── -->
+<div class="modal-overlay" id="modal-schedule">
+  <div class="modal">
+    <div class="modal-title">📅 Add Class</div>
+
+    <div class="form-group">
+      <label class="form-label">Class Name</label>
+      <input class="form-control" id="schName" placeholder="e.g. Calculus…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Day</label>
+      <!-- EDITABLE: Days of the week -->
+      <select class="form-control" id="schDay">
+        <option value="0">Sunday</option>
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Time Slot</label>
+      <!-- EDITABLE: Time slot options (must match TIMES array in app.js) -->
+      <select class="form-control" id="schTime">
+        <option value="0">08:00 – 09:00</option>
+        <option value="1">09:00 – 10:00</option>
+        <option value="2">10:00 – 11:00</option>
+        <option value="3">11:00 – 12:00</option>
+        <option value="4">12:00 – 13:00</option>
+        <option value="5">13:00 – 14:00</option>
+        <option value="6">14:00 – 15:00</option>
+        <option value="7">15:00 – 16:00</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Room / Location</label>
+      <input class="form-control" id="schRoom" placeholder="e.g. Hall B – Room 204"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('schedule')">Cancel</button>
+      <button class="btn btn-primary" onclick="addSchedule()">Add Class</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Grade Modal ────────────────────────────────── -->
+<div class="modal-overlay" id="modal-grade">
+  <div class="modal">
+    <div class="modal-title">📊 Add Grade</div>
+
+    <div class="form-group">
+      <label class="form-label">Subject</label>
+      <select class="form-control" id="gradeSubject">
+        <option value="">— Select —</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assessment Type</label>
+      <!-- EDITABLE: Assessment type options -->
+      <select class="form-control" id="gradeType">
+        <option>Quiz</option>
+        <option>Midterm</option>
+        <option>Final Exam</option>
+        <option>Project</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Score (out of 20)</label>
+      <input class="form-control" type="number" id="gradeScore" min="0" max="20" placeholder="18"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-control" type="date" id="gradeDate"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('grade')">Cancel</button>
+      <button class="btn btn-primary" onclick="addGrade()">Save Grade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast Notification Container ──────────────── -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- External JavaScript -->
+<script src="app.js"></script>
+</body>
+</html>
